@@ -4,6 +4,8 @@ High-level changes in each ghostterm release. Add entries under Unreleased as ch
 
 ## Unreleased
 
+## 0.1.0 - 2026-12-11
+
 - Update libghostty-vt to 1.0.2: stale prompts no longer pile up when resizing, growing rows while shrinking columns pulls scrollback back down, mouse motion within one cell is reported once, and skin-toned emoji are two cells wide.
 - Update libghostty-vt to 1.1.0: triple-click selects the whole row, `clear` no longer pushes the prompt into scrollback, and fixes for reflow and resize crashes.
 - Programs can receive Shift+mouse events by turning on XTSHIFTESCAPE.
