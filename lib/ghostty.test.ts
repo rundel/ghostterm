@@ -426,6 +426,15 @@ describe('grid access', () => {
     expect(term.hasMouseTracking()).toBe(true);
     expect(term.getMode(20, true)).toBe(false); // ANSI linefeed mode
   });
+
+  test('reads whether the program captures Shift for mouse reports (XTSHIFTESCAPE)', () => {
+    const term = fixture.wasm(20, 5);
+    expect(term.hasMouseShiftCapture()).toBe(false);
+    term.write('\x1b[>1s');
+    expect(term.hasMouseShiftCapture()).toBe(true);
+    term.write('\x1b[>0s');
+    expect(term.hasMouseShiftCapture()).toBe(false);
+  });
 });
 
 describe('key encoder', () => {

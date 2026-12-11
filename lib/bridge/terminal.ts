@@ -1423,6 +1423,20 @@ export class GhosttyTerminal {
   }
 
   /**
+   * Whether the program asked for mouse reports with Shift held (XTSHIFTESCAPE, `CSI > 1 s`).
+   * False until it sets it, so Shift bypasses mouse tracking by default.
+   */
+  hasMouseShiftCapture(): boolean {
+    const ptr = this.scratch.at('value');
+    const result = this.exports.ghostty_terminal_get(
+      this.handle,
+      TerminalData.MOUSE_SHIFT_CAPTURE,
+      ptr
+    );
+    return result === GHOSTTY_SUCCESS && this.mem.view().getUint8(ptr) !== 0;
+  }
+
+  /**
    * Query arbitrary terminal mode by number
    * @param mode Mode number (e.g., 25 for cursor visibility, 2004 for bracketed paste)
    * @param isAnsi True for ANSI modes, false for DEC modes (default: false)

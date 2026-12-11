@@ -20,7 +20,7 @@ import {
   type SelectionAdjust,
 } from './ghostty';
 import type { IKeyEvent } from './interfaces';
-import type { PointerRouter, PointerTarget } from './pointer-router';
+import { type PointerRouter, type PointerTarget, programGetsMouse } from './pointer-router';
 import { Key, KeyAction, KeyEncoderOption, Mods } from './types';
 
 /** Keys that extend a selection when Shift is held (Ghostty's defaults). */
@@ -179,6 +179,8 @@ const KEY_MAP: Record<string, Key> = {
 export interface MouseTrackingConfig {
   /** Check if any mouse tracking mode is enabled */
   hasMouseTracking: () => boolean;
+  /** Whether the program wants reports with Shift held too (XTSHIFTESCAPE); default false */
+  hasMouseShiftCapture?: () => boolean;
   /** Size of the cell grid in CSS pixels (defaults to the canvas size) */
   getScreenSize?: () => { width: number; height: number };
   /** Get cell dimensions for pixel to cell conversion */
@@ -553,7 +555,11 @@ export class InputHandler {
   }
 
   private programTracksMouse(event: MouseEvent): boolean {
-    return !!this.mouseConfig?.hasMouseTracking() && !event.shiftKey;
+    const config = this.mouseConfig;
+    return (
+      !!config &&
+      programGetsMouse(event, config.hasMouseTracking(), config.hasMouseShiftCapture?.() ?? false)
+    );
   }
 
   /**
@@ -693,13 +699,14 @@ export class InputHandler {
   /**
    * The mouse encoder, synced with the terminal's tracking mode and report
    * format and with the current geometry. Null when no program asked for
-   * mouse reports, or Shift is held: like Ghostty, Shift+mouse is always the
-   * terminal's own (for selecting text).
+   * mouse reports, or Shift is held: like Ghostty, Shift+mouse is the
+   * terminal's own (for selecting text) unless the program asked for Shift
+   * too (XTSHIFTESCAPE).
    */
   private prepareMouse(
     event: MouseEvent
   ): { encoder: MouseEncoder; width: number; height: number } | null {
-    if (!this.mouseConfig?.hasMouseTracking() || event.shiftKey) return null;
+    if (!this.mouseConfig || !this.programTracksMouse(event)) return null;
     const terminal = this.getTerminal();
     if (!terminal) return null;
 

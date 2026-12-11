@@ -139,6 +139,19 @@ describe('buttons and motion', () => {
     expect(term.getSelection()).toBe('hello');
   });
 
+  test('a program that captures Shift (XTSHIFTESCAPE) gets Shift+clicks until it lets go', () => {
+    term.write(`hello world\r\n\x1b[?1000h${SGR}\x1b[>1s`);
+    mouse('mousedown', 0, 0, { shiftKey: true });
+    mouse('mouseup', 0, 0, { shiftKey: true });
+    expect(sent).toEqual(['\x1b[<4;1;1M', '\x1b[<4;1;1m']);
+
+    sent.length = 0;
+    term.write('\x1b[>0s');
+    mouse('mousedown', 0, 0, { shiftKey: true });
+    mouse('mouseup', 0, 0, { shiftKey: true });
+    expect(sent).toEqual([]);
+  });
+
   test('a plain drag goes to the program, not to selection', () => {
     term.write(`hello world\r\n\x1b[?1002h${SGR}`);
     mouse('mousedown', 0, 0);
@@ -216,5 +229,11 @@ describe('wheel', () => {
     term.write(`\x1b[?1000h${SGR}`);
     wheel(0, 0, -100, { shiftKey: true });
     expect(sent).toEqual([]);
+  });
+
+  test('Shift+wheel is reported to a program that captures Shift', () => {
+    term.write(`\x1b[?1000h${SGR}\x1b[>1s`);
+    wheel(0, 0, -100, { shiftKey: true });
+    expect(sent).toEqual(['\x1b[<68;1;1M']);
   });
 });

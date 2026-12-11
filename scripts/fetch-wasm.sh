@@ -14,9 +14,9 @@ set -euo pipefail
 # from the release's SHA256SUMS file, which is signed with Ghostty's minisign
 # key (see https://lib.ghostty.org/ "Release Files").
 
-VERSION="1.0.2"
-SMALL_SHA256="db63f0ed3525b5b562bdc80158bdca2bbdc1e978f8db5baf28d0db56b3fbdc2a"
-FAST_SHA256="96b619798ad941835cb29326182a46fd68a0aa948ee13c1b16e9bae9d1c84031"
+VERSION="1.1.0"
+SMALL_SHA256="88a0576be140e0e2202b8308973f72dc4a218a0802f3223593fadcb816a2101b"
+FAST_SHA256="9f8d64ca39a1a74391dcf3bfff0eb4f6899c51a613b499581b5566ba64120acf"
 BASE_URL="https://release.files.ghostty.org/libghostty-vt/${VERSION}"
 
 sha256() {
