@@ -598,6 +598,7 @@ export class Terminal implements ITerminalCore {
       const renderer = this.renderer;
       const mouseConfig: MouseTrackingConfig = {
         hasMouseTracking: () => this.wasmTerm?.hasMouseTracking() ?? false,
+        hasMouseShiftCapture: () => this.wasmTerm?.hasMouseShiftCapture() ?? false,
         getScreenSize: () => ({
           width: this.cols * renderer.charWidth,
           height: this.rows * renderer.charHeight,
@@ -615,6 +616,7 @@ export class Terminal implements ITerminalCore {
       this.pointer = new PointerRouter({
         overScrollbar: (e) => !!this.renderer && this.scrollbar.isOver(e),
         programTracksMouse: () => this.wasmTerm?.hasMouseTracking() ?? false,
+        programCapturesShift: () => this.wasmTerm?.hasMouseShiftCapture() ?? false,
       });
 
       // Create input handler

@@ -20,6 +20,8 @@ export interface PointerHost {
   overScrollbar(event: MouseEvent): boolean;
   /** Whether the program asked for mouse reports. */
   programTracksMouse(): boolean;
+  /** Whether the program asked for reports with Shift held too (XTSHIFTESCAPE). */
+  programCapturesShift(): boolean;
 }
 
 export class PointerRouter {
@@ -29,12 +31,11 @@ export class PointerRouter {
 
   /**
    * Where a press would go now. Shift bypasses mouse reporting, so Shift+drag selects even while
-   * a program tracks the mouse, as in Ghostty.
+   * a program tracks the mouse, unless the program asked for Shift too, as in Ghostty.
    */
   targetFor(event: MouseEvent): PointerTarget {
     if (this.host.overScrollbar(event)) return 'scrollbar';
-    if (this.host.programTracksMouse() && !event.shiftKey) return 'program';
-    return 'selection';
+    return this.programGets(event) ? 'program' : 'selection';
   }
 
   /**
@@ -51,8 +52,25 @@ export class PointerRouter {
     return this.gesture;
   }
 
-  /** Where a wheel event goes: to a program tracking the mouse (unless Shift is held), else scrolling. */
+  /** Where a wheel event goes: to a program tracking the mouse (Shift aside), else scrolling. */
   wheelTarget(event: WheelEvent): WheelTarget {
-    return this.host.programTracksMouse() && !event.shiftKey ? 'program' : 'scroll';
+    return this.programGets(event) ? 'program' : 'scroll';
   }
+
+  private programGets(event: MouseEvent): boolean {
+    return programGetsMouse(
+      event,
+      this.host.programTracksMouse(),
+      this.host.programCapturesShift()
+    );
+  }
+}
+
+/** Whether a tracking program gets this event: Shift bypasses it unless the program captures Shift. */
+export function programGetsMouse(
+  event: MouseEvent,
+  tracking: boolean,
+  capturesShift: boolean
+): boolean {
+  return tracking && (!event.shiftKey || capturesShift);
 }

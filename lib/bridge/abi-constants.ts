@@ -44,6 +44,7 @@ export const TerminalData = {
   SELECTION: 31,
   MODE: 37,
   MOUSE_SHAPE: 41,
+  MOUSE_SHIFT_CAPTURE: 43,
 } as const;
 
 /** @internal GhosttyTerminalScreen. */

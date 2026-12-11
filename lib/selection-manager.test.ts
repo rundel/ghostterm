@@ -263,7 +263,11 @@ describe('mouse gestures', () => {
     term.scrollToTop();
     for (const t of [1000, 1100, 1200]) click(3, 1, t);
     expect(term.getSelection()).toBe('TestLine1');
-    expect(term.getSelectionPosition()).toEqual({ start: { x: 0, y: 1 }, end: { x: 9, y: 1 } });
+    // Triple-click selects the whole row, trailing blanks included, as xterm.js does.
+    expect(term.getSelectionPosition()).toEqual({
+      start: { x: 0, y: 1 },
+      end: { x: term.cols, y: 1 },
+    });
   });
 
   test('a program tracking the mouse gets clicks; Shift+drag still selects', () => {
